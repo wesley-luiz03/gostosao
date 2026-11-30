@@ -3,6 +3,7 @@ require('dotenv').config({ quiet: true });
 
 const path = require('path');
 const fs = require('fs');
+const os = require('os');
 const crypto = require('crypto');
 const express = require('express');
 const helmet = require('helmet');
@@ -21,7 +22,9 @@ const ADMIN_PASSWORD_HASH = process.env.ADMIN_PASSWORD_HASH;
 const JWT_SECRET = process.env.JWT_SECRET;
 const SESSAO_HORAS = Number(process.env.SESSION_HOURS) || 8;
 const PRODUCAO = process.env.NODE_ENV === 'production';
-const DATA_DIR = path.resolve(process.env.DATA_DIR || path.join(__dirname, 'data'));
+// Na Vercel só a pasta temporária aceita gravação (e ela é apagada de tempos em tempos).
+const NA_VERCEL = Boolean(process.env.VERCEL);
+const DATA_DIR = path.resolve(process.env.DATA_DIR || (NA_VERCEL ? path.join(os.tmpdir(), 'gostosao-dados') : path.join(__dirname, 'data')));
 const DATA_FILE = path.join(DATA_DIR, 'vendas.json');
 const METAS_FILE = path.join(DATA_DIR, 'metas.json');
 const HIST_DIR = path.join(DATA_DIR, 'historico');
@@ -29,9 +32,15 @@ const HIST_INDICE = path.join(HIST_DIR, 'indice.json');
 const HIST_MAX = Number(process.env.HISTORY_MAX) || 15;
 const COOKIE = 'gostosao_sessao';
 
-if (!ADMIN_USER || !ADMIN_PASSWORD_HASH || !JWT_SECRET || JWT_SECRET.length < 32) {
-  console.error('[config] Defina ADMIN_USER, ADMIN_PASSWORD_HASH e JWT_SECRET (mín. 32 caracteres) no .env. Rode "npm run set-password".');
-  process.exit(1);
+const CONFIG_FALTANDO = [
+  !ADMIN_USER && 'ADMIN_USER',
+  !ADMIN_PASSWORD_HASH && 'ADMIN_PASSWORD_HASH',
+  (!JWT_SECRET || JWT_SECRET.length < 32) && 'JWT_SECRET (mín. 32 caracteres)',
+].filter(Boolean);
+if (CONFIG_FALTANDO.length) {
+  console.error(`[config] Faltam: ${CONFIG_FALTANDO.join(', ')}. Defina no .env (rode "npm run set-password") ou nas variáveis de ambiente da hospedagem.`);
+  // Rodando direto no computador, para logo. Na hospedagem, mostra o motivo na página em vez de cair sem explicação.
+  if (require.main === module) process.exit(1);
 }
 
 fs.mkdirSync(HIST_DIR, { recursive: true });
@@ -86,7 +95,14 @@ const lerMetas = () => { const m = lerJson(METAS_FILE, {}); return m && typeof m
 // ---------- App ----------
 const app = express();
 app.disable('x-powered-by');
-app.set('trust proxy', 'loopback');
+app.set('trust proxy', NA_VERCEL ? 1 : 'loopback');
+
+if (CONFIG_FALTANDO.length) {
+  app.use((req, res) => res.status(500).type('text/plain; charset=utf-8').send(
+    `Painel sem configuração. Faltam as variáveis de ambiente: ${CONFIG_FALTANDO.join(', ')}.
+` +
+    'Na Vercel: Settings > Environment Variables, depois faça Redeploy.'));
+}
 
 app.use(helmet({
   contentSecurityPolicy: {
