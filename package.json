@@ -1,0 +1,35 @@
+{
+  "name": "gostosao-painel-vendas",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Painel de vendas do Gostosão Brownies: relatórios diário, semanal, mensal e anual a partir de CSV.",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "set-password": "node scripts/set-password.js",
+    "gerar-exemplo": "node scripts/gerar-exemplo.js",
+    "test": "node --test tests/",
+    "reparar-acentos": "node scripts/reparar-acentos.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "chart.js": "^4.6.2",
+    "cookie-parser": "^1.4.7",
+    "csv-parse": "^7.0.3",
+    "dotenv": "^18.0.10",
+    "exceljs": "^4.4.0",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.5",
+    "helmet": "^8.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "multer": "^2.5.0"
+  },
+  "overrides": {
+    "uuid": "^11.1.1"
+  }
+}

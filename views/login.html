@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Entrar · Gostosão Vendas</title>
+  <link rel="icon" href="/img/perfil.jpg" type="image/jpeg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body class="pagina-login">
+  <main class="login">
+    <section class="login-marca" aria-hidden="true">
+      <img src="/img/perfil.jpg" alt="" class="login-logo" width="320" height="320">
+      <p class="login-slogan">Brownies feitos à mão. Vendas na palma da mão.</p>
+    </section>
+
+    <section class="login-form-area">
+      <form id="form-login" class="login-form" novalidate>
+        <h1>Entrar no painel de vendas</h1>
+        <p class="ajuda">Use o usuário e a senha da loja.</p>
+
+        <label for="usuario">Usuário</label>
+        <input id="usuario" name="usuario" autocomplete="username" required maxlength="100" autofocus>
+
+        <label for="senha">Senha</label>
+        <div class="campo-senha">
+          <input id="senha" name="senha" type="password" autocomplete="current-password" required maxlength="200">
+          <button type="button" id="ver-senha" class="botao-texto" aria-pressed="false" aria-controls="senha">Mostrar</button>
+        </div>
+        <p id="aviso-caps" class="aviso" hidden>Caps Lock está ligado.</p>
+
+        <p id="erro-login" class="erro" role="alert" aria-live="assertive"></p>
+
+        <button type="submit" class="botao botao-primario botao-largo" id="botao-entrar">Entrar</button>
+      </form>
+    </section>
+  </main>
+  <script src="/js/login.js"></script>
+</body>
+</html>

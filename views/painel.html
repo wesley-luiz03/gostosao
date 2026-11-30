@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vendas · Gostosão</title>
+  <link rel="icon" href="/img/perfil.jpg" type="image/jpeg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body class="pagina-painel">
+  <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+  <header class="topo">
+    <div class="topo-marca">
+      <span class="avatar avatar-mini"><img src="/img/perfil.jpg" alt="" width="75" height="75"></span>
+      <div>
+        <p class="wordmark">Gostosão</p>
+        <p class="topo-sub" id="info-base">Nenhuma planilha importada</p>
+      </div>
+    </div>
+
+    <nav class="abas" role="tablist" aria-label="Período do relatório" id="abas">
+      <button role="tab" id="aba-dia" data-periodo="dia" aria-selected="false" aria-controls="conteudo" aria-keyshortcuts="D">Dia</button>
+      <button role="tab" id="aba-semana" data-periodo="semana" aria-selected="false" aria-controls="conteudo" aria-keyshortcuts="S">Semana</button>
+      <button role="tab" id="aba-mes" data-periodo="mes" aria-selected="false" aria-controls="conteudo" aria-keyshortcuts="M">Mês</button>
+      <button role="tab" id="aba-ano" data-periodo="ano" aria-selected="false" aria-controls="conteudo" aria-keyshortcuts="A">Ano</button>
+      <button role="tab" id="aba-intervalo" data-periodo="intervalo" aria-selected="false" aria-controls="conteudo" aria-keyshortcuts="P">Datas</button>
+    </nav>
+
+    <div class="topo-acoes">
+      <button class="botao botao-fantasma" id="abrir-venda" type="button" aria-keyshortcuts="N" title="Lançar uma venda (N)">+<span class="some-celular">Venda</span></button>
+      <button class="botao botao-primario" id="abrir-importar" type="button" aria-keyshortcuts="I" title="Importar planilha (I)">Importar<span class="some-celular">planilha</span></button>
+      <button class="botao-icone" id="abrir-atalhos" type="button" aria-label="Atalhos de teclado" aria-keyshortcuts="?" title="Atalhos de teclado (?)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg>
+      </button>
+      <button class="botao botao-fantasma" id="sair" type="button">Sair</button>
+    </div>
+  </header>
+
+  <main id="conteudo" tabindex="-1">
+    <!-- Estado vazio: o painel começa zerado -->
+    <section id="vazio" class="vazio" hidden>
+      <img src="/img/perfil.jpg" alt="" width="150" height="150" class="avatar vazio-avatar">
+      <h1>Ainda não há vendas por aqui</h1>
+      <p>Importe a planilha de vendas (.csv ou Excel) e o painel mostra na hora quanto o Gostosão vendeu no dia, na semana, no mês e no ano.</p>
+      <div class="soltar" id="soltar-vazio" tabindex="0" role="button" aria-describedby="soltar-dica">
+        <strong>Arraste a planilha para cá</strong>
+        <span id="soltar-dica">ou clique para escolher o arquivo (.csv ou .xlsx)</span>
+      </div>
+      <p class="ajuda">Prefere digitar? <button type="button" class="botao-texto" id="vazio-venda">Lance uma venda à mão</button> · Não tem a planilha no formato certo? <a href="/modelo-vendas.csv" download>Baixe o modelo</a>.</p>
+      <details class="formato">
+        <summary>Quais colunas a planilha precisa ter?</summary>
+        <table>
+          <thead><tr><th scope="col">Coluna</th><th scope="col">Obrigatória</th><th scope="col">Exemplo</th></tr></thead>
+          <tbody>
+            <tr><td>data</td><td>Sim</td><td>27/11/2026</td></tr>
+            <tr><td>produto</td><td>Sim</td><td>Brownie de Ninho com Nutella</td></tr>
+            <tr><td>valor_total <small>ou</small> valor_unitario</td><td>Sim (uma delas)</td><td>30,00</td></tr>
+            <tr><td>quantidade</td><td>Não (padrão 1)</td><td>2</td></tr>
+            <tr><td>hora</td><td>Não</td><td>14:30</td></tr>
+            <tr><td>pedido</td><td>Não</td><td>1045</td></tr>
+            <tr><td>forma_pagamento</td><td>Não</td><td>Pix</td></tr>
+            <tr><td>canal</td><td>Não</td><td>Instagram</td></tr>
+            <tr><td>cliente</td><td>Não</td><td>Maria Souza</td></tr>
+          </tbody>
+        </table>
+        <p class="ajuda">Separador “;” ou “,”. Valores podem ter R$ e vírgula decimal. Arquivos do Excel (.xlsx) também são aceitos.</p>
+      </details>
+    </section>
+
+    <!-- Relatório -->
+    <section id="relatorio" hidden>
+      <div class="navegacao-periodo">
+        <button type="button" class="botao-icone" id="anterior" aria-label="Período anterior" aria-keyshortcuts="ArrowLeft" title="Período anterior (←)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <h2 id="titulo-periodo" aria-live="polite">—</h2>
+        <button type="button" class="botao-icone" id="proximo" aria-label="Próximo período" aria-keyshortcuts="ArrowRight" title="Próximo período (→)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
+        <label class="escolher-data" id="caixa-data">
+          <span class="sr">Ir para a data</span>
+          <input type="date" id="data-ref">
+        </label>
+        <div class="escolher-intervalo" id="caixa-intervalo" hidden>
+          <label><span>De</span> <input type="date" id="data-de"></label>
+          <label><span>até</span> <input type="date" id="data-ate"></label>
+        </div>
+        <label class="comparar">
+          <span>Comparar com</span>
+          <select id="comparar" aria-keyshortcuts="C">
+            <option value="anterior">período anterior</option>
+            <option value="ano">mesmo período do ano passado</option>
+          </select>
+        </label>
+        <button type="button" class="botao-texto" id="ir-ultimo" aria-keyshortcuts="U">Última venda</button>
+      </div>
+
+      <div class="filtros-ativos" id="filtros-ativos" hidden></div>
+
+      <div class="resumo" id="resumo" aria-live="polite">
+        <p class="resumo-frase" id="frase"></p>
+        <p class="resumo-detalhe" id="frase-detalhe"></p>
+      </div>
+
+      <dl class="indicadores" id="indicadores"></dl>
+
+      <article class="painel painel-meta" id="painel-meta" hidden></article>
+
+      <div class="grade">
+        <article class="painel painel-grafico">
+          <header class="painel-cabecalho">
+            <h3 id="titulo-grafico">Faturamento</h3>
+            <ul class="legenda" id="legenda-grafico"></ul>
+          </header>
+          <div class="grafico-area"><canvas id="grafico" role="img" aria-label="Gráfico de faturamento do período"></canvas></div>
+          <p class="dica-grafico" id="dica-grafico">Clique numa barra para ver o detalhe daquele período.</p>
+        </article>
+
+        <article class="painel painel-produtos">
+          <header class="painel-cabecalho">
+            <h3>Mais vendidos</h3>
+            <div class="alternar" role="group" aria-label="Ordenar produtos por">
+              <button type="button" data-ordem="valor" aria-pressed="true">R$</button>
+              <button type="button" data-ordem="qtd" aria-pressed="false">Unidades</button>
+            </div>
+          </header>
+          <ol class="ranking" id="ranking"></ol>
+          <button type="button" class="botao-texto" id="ranking-todos" hidden></button>
+        </article>
+
+        <article class="painel" id="painel-pagamento">
+          <header class="painel-cabecalho"><h3>Formas de pagamento</h3></header>
+          <ul class="barras" id="pagamentos"></ul>
+        </article>
+
+        <article class="painel" id="painel-canal">
+          <header class="painel-cabecalho"><h3>Canais de venda</h3></header>
+          <ul class="barras" id="canais"></ul>
+        </article>
+
+        <article class="painel painel-calor" id="painel-calor" hidden>
+          <header class="painel-cabecalho">
+            <h3>Quando o Gostosão vende mais</h3>
+            <span class="contador" id="calor-legenda"></span>
+          </header>
+          <div class="calor-rolagem" id="calor"></div>
+        </article>
+
+        <article class="painel painel-clientes" id="painel-clientes" hidden>
+          <header class="painel-cabecalho"><h3>Clientes</h3></header>
+          <div id="clientes"></div>
+        </article>
+      </div>
+
+      <article class="painel painel-tabela">
+        <header class="painel-cabecalho">
+          <h3>Vendas do período</h3>
+          <span class="contador" id="contador-vendas"></span>
+        </header>
+        <div class="tabela-ferramentas">
+          <label class="busca">
+            <span class="sr">Buscar nas vendas</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+            <input type="search" id="busca" placeholder="Buscar produto, pedido, cliente…" aria-keyshortcuts="/" autocomplete="off">
+          </label>
+          <button type="button" class="botao botao-fantasma" id="exportar-csv">Exportar CSV</button>
+          <button type="button" class="botao botao-fantasma" id="imprimir">Imprimir / PDF</button>
+        </div>
+        <div class="tabela-rolagem">
+          <table class="tabela" id="tabela-vendas">
+            <thead></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <button type="button" class="botao botao-fantasma" id="mostrar-mais" hidden>Mostrar mais vendas</button>
+      </article>
+    </section>
+  </main>
+
+  <!-- Importação -->
+  <dialog id="dialogo-importar" class="dialogo-largo" aria-labelledby="titulo-importar">
+    <form method="dialog" class="dialogo" id="form-importar">
+      <header class="dialogo-topo">
+        <h2 id="titulo-importar">Importar planilha de vendas</h2>
+        <button type="button" class="botao-icone" data-fechar aria-label="Fechar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </header>
+
+      <div class="soltar" id="soltar-dialogo" tabindex="0" role="button" aria-describedby="arquivo-escolhido">
+        <strong>Arraste a planilha para cá</strong>
+        <span id="arquivo-escolhido">ou clique para escolher o arquivo (.csv ou .xlsx)</span>
+      </div>
+      <input type="file" id="arquivo" accept=".csv,.txt,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+
+      <fieldset class="modo" id="modo-importacao">
+        <legend>O que fazer com as vendas que já estão no painel?</legend>
+        <label><input type="radio" name="modo" value="adicionar" checked> <span><b>Somar</b> às vendas atuais <small>(vendas repetidas são ignoradas)</small></span></label>
+        <label><input type="radio" name="modo" value="dias"> <span><b>Atualizar só os dias</b> que estão na planilha</span></label>
+        <label><input type="radio" name="modo" value="substituir"> <span><b>Substituir tudo</b> pelas vendas desta planilha</span></label>
+      </fieldset>
+
+      <div id="previa" class="previa" aria-live="polite"></div>
+      <div id="resultado-importar" class="resultado" role="status" aria-live="polite"></div>
+
+      <footer class="dialogo-rodape">
+        <button type="button" class="botao-texto" id="abrir-historico">Histórico e desfazer</button>
+        <a href="/modelo-vendas.csv" download class="botao-texto">Baixar modelo</a>
+        <button type="button" class="botao-texto perigo" id="limpar-base">Apagar todas</button>
+        <button type="button" class="botao botao-primario" id="enviar-importar" disabled>Importar vendas</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- Venda manual -->
+  <dialog id="dialogo-venda" aria-labelledby="titulo-venda">
+    <form class="dialogo" id="form-venda" novalidate>
+      <header class="dialogo-topo">
+        <h2 id="titulo-venda">Lançar venda</h2>
+        <button type="button" class="botao-icone" data-fechar aria-label="Fechar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </header>
+
+      <div class="campos">
+        <label class="campo"><span>Data</span><input type="date" name="data" required></label>
+        <label class="campo"><span>Hora <small>(opcional)</small></span><input type="time" name="hora"></label>
+        <label class="campo campo-inteiro"><span>Produto</span><input type="text" name="produto" list="lista-produtos" required maxlength="80" autocomplete="off"></label>
+        <label class="campo"><span>Quantidade</span><input type="number" name="quantidade" min="0.001" step="any" value="1" required inputmode="decimal"></label>
+        <label class="campo"><span>Valor unitário (R$)</span><input type="text" name="valorUnitario" required inputmode="decimal" placeholder="0,00" autocomplete="off"></label>
+        <p class="campo-inteiro venda-total" id="venda-total" aria-live="polite">Total: R$ 0,00</p>
+        <label class="campo"><span>Pagamento <small>(opcional)</small></span><input type="text" name="pagamento" list="lista-pagamentos" maxlength="40" autocomplete="off"></label>
+        <label class="campo"><span>Canal <small>(opcional)</small></span><input type="text" name="canal" list="lista-canais" maxlength="40" autocomplete="off"></label>
+        <label class="campo"><span>Pedido <small>(opcional)</small></span><input type="text" name="pedido" maxlength="40" autocomplete="off"></label>
+        <label class="campo"><span>Cliente <small>(opcional)</small></span><input type="text" name="cliente" list="lista-clientes" maxlength="80" autocomplete="off"></label>
+      </div>
+      <datalist id="lista-produtos"></datalist>
+      <datalist id="lista-pagamentos"></datalist>
+      <datalist id="lista-canais"></datalist>
+      <datalist id="lista-clientes"></datalist>
+
+      <p class="erro" id="erro-venda" role="alert"></p>
+
+      <footer class="dialogo-rodape">
+        <label class="manter"><input type="checkbox" id="venda-outra"> Lançar outra em seguida</label>
+        <button type="submit" class="botao botao-primario" id="salvar-venda">Salvar venda</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- Histórico -->
+  <dialog id="dialogo-historico" aria-labelledby="titulo-historico">
+    <div class="dialogo">
+      <header class="dialogo-topo">
+        <h2 id="titulo-historico">Histórico e desfazer</h2>
+        <button type="button" class="botao-icone" data-fechar aria-label="Fechar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </header>
+      <p class="ajuda">Antes de cada importação, limpeza ou restauração, o painel guarda uma cópia das vendas. Voltar a uma cópia também é guardado, então dá para refazer.</p>
+      <ol class="historico" id="lista-historico"></ol>
+    </div>
+  </dialog>
+
+  <!-- Atalhos -->
+  <dialog id="dialogo-atalhos" aria-labelledby="titulo-atalhos">
+    <div class="dialogo">
+      <header class="dialogo-topo">
+        <h2 id="titulo-atalhos">Atalhos de teclado</h2>
+        <button type="button" class="botao-icone" data-fechar aria-label="Fechar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </header>
+      <dl class="atalhos">
+        <div><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Período anterior / próximo</dd></div>
+        <div><dt><kbd>D</kbd> <kbd>S</kbd> <kbd>M</kbd> <kbd>A</kbd></dt><dd>Dia, semana, mês, ano</dd></div>
+        <div><dt><kbd>P</kbd></dt><dd>Escolher datas (de/até)</dd></div>
+        <div><dt><kbd>C</kbd></dt><dd>Alternar comparação (período anterior / ano passado)</dd></div>
+        <div><dt><kbd>U</kbd></dt><dd>Ir para a última venda</dd></div>
+        <div><dt><kbd>N</kbd></dt><dd>Lançar venda</dd></div>
+        <div><dt><kbd>I</kbd></dt><dd>Importar planilha</dd></div>
+        <div><dt><kbd>/</kbd></dt><dd>Buscar na tabela de vendas</dd></div>
+        <div><dt><kbd>Esc</kbd></dt><dd>Limpar filtros</dd></div>
+        <div><dt><kbd>?</kbd></dt><dd>Mostrar esta lista</dd></div>
+      </dl>
+    </div>
+  </dialog>
+
+  <script src="/vendor/chart.umd.min.js"></script>
+  <script src="/js/painel.js"></script>
+</body>
+</html>

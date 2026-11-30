@@ -1,0 +1,2 @@
+﻿data;hora;pedido;produto;quantidade;valor_unitario;valor_total;forma_pagamento;canal;cliente
+27/11/2026;14:30;1001;Brownie Tradicional;2;10,00;20,00;Pix;Instagram;Maria Souza
